@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 from unittest.mock import patch
 
 import pytest
@@ -25,7 +26,8 @@ def test_preflight_fails_without_deps():
     with patch("aerojepa.data.tello.ping_tello_host", return_value=True):
         info = preflight_check(min_battery=20)
     assert info["ok"] is False
-    assert info["opencv"] is True  # cv2 usually installed in dev env
+    # opencv is only in the [video] extra, which CI does not install.
+    assert info["opencv"] is (importlib.util.find_spec("cv2") is not None)
 
 
 def test_preflight_fails_when_wifi_unreachable():

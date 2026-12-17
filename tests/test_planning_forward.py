@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 import torch
 
 from aerojepa.export.planning_forward import build_planning_forward, planning_shapes
@@ -41,6 +42,9 @@ def test_planning_forward_matches_imagine() -> None:
     assert torch.allclose(out, ref, atol=1e-5, rtol=1e-4)
 
 
+@pytest.mark.skipif(
+    not hasattr(torch.jit, "trace"), reason="torch.jit.trace is not available in this torch build"
+)
 def test_planning_forward_torchscript_trace() -> None:
     model, cfg = _smoke_model()
     img = int(cfg["data"]["img_size"])
